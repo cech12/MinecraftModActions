@@ -154,6 +154,23 @@ server-starttest:
     loaders: '["fabric", "forge", "neoforge"]'
 ```
 
+## Actions
+
+### `maven-central-mirror`
+Maven Central limits the number of requests per IP address. GitHub runners share their addresses with many other users,
+so builds fail from time to time with `Received status code 429 from server: Too Many Requests`. This action installs a
+Gradle init script that looks up the artifacts in the [mirror of Google](https://maven-central.storage-download.googleapis.com/maven2)
+first. Maven Central and the Gradle plugin portal (it redirects to Maven Central) are only asked for artifacts that no
+other repository has. The build files of the mods do not need any change.
+
+All workflows of this repository that build with Gradle use it. In other workflows, add it before the first Gradle call:
+
+```yaml
+- uses: cech12/MinecraftModActions/.github/actions/maven-central-mirror@main
+```
+
+It does not cover downloads that do not use the repositories of Gradle.
+
 ## Known Fixes
 If the gradle building failed with a message like `Gradle script '/home/runner/work/.../gradlew' is not executable`, you should run the following command in your repository:
 

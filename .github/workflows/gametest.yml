@@ -54,6 +54,9 @@ jobs:
           validate-wrappers: true
           cache-read-only: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/') }}
 
+      - name: Use mirror of Maven Central
+        uses: cech12/MinecraftModActions/.github/actions/maven-central-mirror@main
+
       - name: Run Game Test
         env:
           TASK: ${{ matrix.loader != '' && format(':{0}:', matrix.loader) || '' }}runGameTestServer

@@ -1,0 +1,59 @@
+/*
+ * Looks up artifacts of Maven Central in the mirror of Google first.
+ *
+ * Maven Central limits the number of requests per IP address and GitHub runners share their addresses with many other
+ * users, so builds randomly fail with "Received status code 429 from server: Too Many Requests". The Gradle plugin
+ * portal redirects to Maven Central for everything it does not host itself, so it is affected, too.
+ *
+ * The original repositories stay in place as fallback, but as last ones: they are only asked for artifacts that neither
+ * the mirror nor any other repository (e.g. the ones of the mod loaders) has.
+ */
+import org.gradle.api.artifacts.dsl.RepositoryHandler
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+class MavenCentralMirror {
+
+    static final String NAME = 'MavenCentralMirror'
+    static final String URL = 'https://maven-central.storage-download.googleapis.com/maven2'
+    static final List<String> MIRRORED_HOSTS = ['repo.maven.apache.org', 'repo1.maven.org', 'plugins.gradle.org']
+
+    /** Adds the mirror as first repository as soon as a mirrored repository is declared and moves the latter to the end. */
+    static void apply(RepositoryHandler repositories) {
+        repositories.all {
+            def mirrored = repositories.findAll { isMirrored(it) }
+            if (mirrored.empty) {
+                return
+            }
+            if (repositories.findByName(NAME) == null) {
+                def mirror = repositories.maven {
+                    name = NAME
+                    url = MavenCentralMirror.URL
+                }
+                repositories.remove(mirror)
+                repositories.addFirst(mirror)
+            }
+            // this block is called again for every moved repository, so it has to stop when the order is right
+            if (repositories.toList().takeRight(mirrored.size()) != mirrored) {
+                def repository = repositories.toList().find { isMirrored(it) }
+                repositories.remove(repository)
+                repositories.addLast(repository)
+            }
+        }
+    }
+
+    private static boolean isMirrored(repository) {
+        return repository instanceof MavenArtifactRepository && repository.url?.host in MIRRORED_HOSTS
+    }
+
+}
+
+beforeSettings { settings ->
+    MavenCentralMirror.apply(settings.pluginManagement.repositories)
+    MavenCentralMirror.apply(settings.buildscript.repositories)
+    MavenCentralMirror.apply(settings.dependencyResolutionManagement.repositories)
+}
+
+beforeProject { project ->
+    MavenCentralMirror.apply(project.buildscript.repositories)
+    MavenCentralMirror.apply(project.repositories)
+}

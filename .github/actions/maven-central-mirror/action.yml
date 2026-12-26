@@ -1,0 +1,14 @@
+name: "Maven Central Mirror"
+description: "Lets all following Gradle builds of the job look up artifacts of Maven Central in the mirror of Google first, because Maven Central answers GitHub runners with status code 429 (Too Many Requests) from time to time."
+
+runs:
+  using: composite
+  steps:
+    - name: Install Gradle init script
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        init_dir="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+        mkdir -p "$init_dir"
+        cp "$ACTION_PATH/maven-central-mirror.init.gradle" "$init_dir/"

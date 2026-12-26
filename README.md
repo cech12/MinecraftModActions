@@ -94,7 +94,7 @@ It takes everything from the mod repository and its built jar:
   metadata of its jar), otherwise the next version is taken. A loader without optional dependencies skips the
   integrations run.
 - `scripts/server-starttest.allowlist` (optional): extended regexes of harmless log lines, in addition to the built-in
-  ones (Netty kqueue probing and LAN advertising in containers).
+  ones (Netty kqueue probing, LAN advertising in containers and the missing hardware information of Forge 26.4).
 
 The test fails if the server does not log "Done" within the timeout, stops again within 5 seconds, writes a crash
 report, logs exceptions, mixin errors or errors mentioning the mod id, or if the mod is not in the mod list of the

@@ -81,6 +81,10 @@ jobs:
         with:
           validate-wrappers: true
 
+      - name: Use mirror of Maven Central
+        if: steps.download.outcome != 'success'
+        uses: cech12/MinecraftModActions/.github/actions/maven-central-mirror@main
+
       - name: Execute Gradle build
         if: steps.download.outcome != 'success'
         run: ./gradlew build --no-daemon --parallel

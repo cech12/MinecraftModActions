@@ -53,6 +53,9 @@ jobs:
         with:
           validate-wrappers: true
 
+      - name: Use mirror of Maven Central
+        uses: cech12/MinecraftModActions/.github/actions/maven-central-mirror@main
+
       - name: Execute Gradle build
         run: ./gradlew build
 

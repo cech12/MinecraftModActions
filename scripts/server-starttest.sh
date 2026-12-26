@@ -323,6 +323,8 @@ AppenderLoggingException: java\.lang\.NoClassDefFoundError: Could not initialize
 ExceptionInInitializerError: Exception java\.lang\.IllegalStateException: Only supported on OSX/BSD
 # Forge: LAN advertising of the dedicated server fails, because the container has no broadcast network
 java\.net\.SocketException: Network is unreachable
+# Forge for Minecraft 26.4 and newer: the hardware information of crash reports is not available (oshi does not find its provider)
+IllegalStateException: No SystemInfoProvider found\. Add oshi-core
 '
 ALLOWLIST="$WORK/allowlist.txt"
 { echo "$BUILTIN_ALLOWLIST"; [ -f "$ALLOWLIST_FILE" ] && cat "$ALLOWLIST_FILE"; } | tr -d '\r' | grep -vE '^[[:space:]]*(#|$)' > "$ALLOWLIST" || true
